@@ -215,6 +215,26 @@
     margin: 0 auto 12px;
   }
   .flash-done { color: var(--forest); font-style: italic; font-size: 14.5px; }
+
+  .site-footer {
+    max-width: 640px;
+    margin: 18px auto 0;
+    padding: 18px 22px;
+    border-top: 1px dashed var(--line);
+    text-align: center;
+  }
+  .site-footer p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+  }
+  .site-footer a {
+    color: var(--terracotta-deep);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--terracotta-deep);
+  }
+  .site-footer a:hover { color: var(--terracotta); border-color: var(--terracotta); }
 </style>
 </head>
 <body>
@@ -222,6 +242,12 @@
   <div id="app"></div>
   <div class="footer-note" id="footerNote"></div>
 </div>
+
+<div class="site-footer">
+  <p>Built with the "excavation" Cowork skill — a live-interview tool that turns free-form thought into a shareable brief.</p>
+  <p><a href="./excavation.skill">Download the skill</a> · drop the file into any Cowork chat, click "Save skill," and build your own version of this for anything you're trying to name or find the shape of.</p>
+</div>
+
 
 <script>
 (function () {
