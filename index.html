@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Excavation</title>
+<style>
+  :root {
+    color-scheme: light;
+    --sand: #F6EFE3;
+    --card: #FFFDF8;
+    --ink: #3A3226;
+    --ink-soft: #6B5E4C;
+    --terracotta: #B5652E;
+    --terracotta-deep: #96501F;
+    --gold: #B08968;
+    --line: #E4D8C3;
+    --forest: #4B5E45;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--sand);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(150,80,31,0.035) 0px, rgba(150,80,31,0.035) 1px, transparent 1px, transparent 34px),
+      repeating-linear-gradient(90deg, rgba(150,80,31,0.02) 0px, rgba(150,80,31,0.02) 1px, transparent 1px, transparent 34px);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px 80px;
+  }
+
+  .frame { width: 100%; max-width: 640px; }
+
+  .kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terracotta-deep);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  h1, h2 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    color: var(--ink);
+    margin: 0 0 16px;
+    font-weight: 400;
+  }
+
+  h1 { font-size: 34px; line-height: 1.2; }
+  h2 { font-size: 26px; line-height: 1.28; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 40px 40px 34px;
+    box-shadow: 0 1px 3px rgba(58,50,38,0.06), 0 12px 28px rgba(58,50,38,0.06);
+  }
+
+  p { line-height: 1.65; font-size: 16px; color: var(--ink); margin: 0 0 14px; }
+  p.soft { color: var(--ink-soft); font-size: 15px; }
+  p.body-cue {
+    font-style: italic;
+    color: var(--forest);
+    font-size: 14.5px;
+    background: #F2F5EE;
+    border-left: 3px solid var(--forest);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: -2px 0 16px;
+  }
+
+  .guide { font-style: italic; color: var(--terracotta-deep); font-size: 15px; margin-bottom: 6px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 26px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary { background: var(--terracotta); color: #FFF9F2; }
+  .btn-primary:hover { background: var(--terracotta-deep); }
+  .btn-primary:disabled { background: #D9C9AF; cursor: default; }
+
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--ink); }
+
+  .btn-small { padding: 9px 18px; font-size: 13.5px; }
+
+  .btn-mic {
+    background: #FFFDF8;
+    border: 1.5px solid var(--gold);
+    color: var(--terracotta-deep);
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    padding: 0;
+    justify-content: center;
+    flex: none;
+  }
+  .btn-mic.recording { background: var(--terracotta); color: white; border-color: var(--terracotta); animation: pulse 1.4s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(181,101,46,0.45); }
+    70% { box-shadow: 0 0 0 12px rgba(181,101,46,0); }
+    100% { box-shadow: 0 0 0 0 rgba(181,101,46,0); }
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 15.5px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #FFFEFC;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: var(--gold); }
+
+  .input-row { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 8px; }
+  .input-row textarea { flex: 1; }
+
+  .mic-note { font-size: 12.5px; color: var(--ink-soft); margin-top: -2px; margin-bottom: 18px; }
+
+  .progress { display: flex; gap: 6px; margin-bottom: 26px; }
+  .dot { height: 5px; flex: 1; border-radius: 3px; background: var(--line); }
+  .dot.done { background: var(--gold); }
+  .dot.active { background: var(--terracotta); }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; }
+  .nav-row .spacer { flex: 1; }
+
+  .brief-box {
+    background: #FBF5EA;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--terracotta);
+    border-radius: 8px;
+    padding: 22px 24px;
+    white-space: pre-wrap;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--ink);
+    margin: 18px 0 22px;
+  }
+
+  .actions-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .copied-msg { font-size: 13px; color: var(--forest); margin-left: 4px; opacity: 0; transition: opacity 0.2s ease; }
+  .copied-msg.show { opacity: 1; }
+
+  .footer-note { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 26px; }
+  .footer-note a { color: var(--terracotta-deep); cursor: pointer; text-decoration: underline; }
+
+  .mic-icon { width: 18px; height: 18px; }
+
+  .breath-circle {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    margin: 8px auto 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    color: var(--terracotta-deep);
+    text-align: center;
+    animation: breathe 5s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .flash-box {
+    background: #FBF0E4;
+    border: 1px dashed var(--gold);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 4px;
+  }
+  .flash-box .flash-title { font-weight: 600; color: var(--terracotta-deep); font-size: 14px; margin-bottom: 4px; }
+  .flash-box p { font-size: 14.5px; margin-bottom: 12px; color: var(--ink-soft); }
+  .flash-ring {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid var(--terracotta);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+    font-size: 24px;
+    color: var(--terracotta-deep);
+    margin: 0 auto 12px;
+  }
+  .flash-done { color: var(--forest); font-style: italic; font-size: 14.5px; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div id="app"></div>
+  <div class="footer-note" id="footerNote"></div>
+</div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'excavation-answers-v1';
+  var STEP_KEY = 'excavation-step-v1';
+
+  // step map: 0 = intro, 1 = grounding, 2..7 = questions (idx 0..5), 8 = result
+  var questions = [
+    {
+      kicker: 'One · The Feeling',
+      guide: 'Not a feature list. A feeling.',
+      q: "Picture the hardest day you'll hand this to. What does it need to feel like, being met by them, right at the start?",
+      bodyPrompt: "Notice where that lands in your body as you picture it. Chest. Shoulders. Jaw. Let that inform the words, not just your head."
+    },
+    {
+      kicker: "Two · What's Already Yours",
+      guide: "This isn't built from nothing.",
+      q: "What do you already have that's already true? A color, a phrase, a place, a piece of your own work you'd trust them to carry forward?"
+    },
+    {
+      kicker: 'Three · Naming Them',
+      guide: 'Not a label. A name.',
+      q: 'Give them a name. The kind you would give a person, not a product.',
+      flash: true
+    },
+    {
+      kicker: 'Four · The Tone Word',
+      guide: 'One word does more work than ten.',
+      q: "If someone met them for thirty seconds, what's the one word they'd walk away with?",
+      bodyPrompt: "If that word had a weight or a temperature, what would it be? Let that decide which word you actually pick."
+    },
+    {
+      kicker: 'Five · The Daily Ritual',
+      guide: 'Not information. A ritual.',
+      q: "What's one thing you'd want them checking in on for you, every day, without being asked?"
+    },
+    {
+      kicker: 'Six · The Visual Anchor',
+      guide: "Don't design them. Picture them.",
+      q: "Close your eyes for a second. What do they look like? Describe whatever's already there, even if it's only a color or the feel of a place."
+    }
+  ];
+
+  var answers = loadAnswers();
+  var step = loadStep();
+  var flashState = 'ready'; // ready | counting | done
+  var flashInterval = null;
+  var flashSecondsLeft = 5;
+
+  function loadAnswers() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : ['', '', '', '', '', ''];
+    } catch (e) { return ['', '', '', '', '', '']; }
+  }
+  function saveAnswers() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch (e) {}
+  }
+  function loadStep() {
+    try {
+      var raw = localStorage.getItem(STEP_KEY);
+      return raw ? parseInt(raw, 10) : 0;
+    } catch (e) { return 0; }
+  }
+  function saveStep() {
+    try { localStorage.setItem(STEP_KEY, String(step)); } catch (e) {}
+  }
+
+  var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var micSupported = !!SpeechRecognitionCtor;
+  var recognizer = null;
+  var recording = false;
+
+  var micIconSVG = '<svg class="mic-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" stroke="currentColor" stroke-width="1.8"/>' +
+    '<path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '</svg>';
+  var stopIconSVG = '<svg class="mic-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+
+  function render() {
+    var app = document.getElementById('app');
+    var footer = document.getElementById('footerNote');
+    footer.innerHTML = '';
+
+    if (step === 0) {
+      app.innerHTML =
+        '<div class="kicker">For the AI Mastery Circle</div>' +
+        '<h1>This isn’t a worksheet.<br>It’s an excavation.</h1>' +
+        '<div class="card">' +
+        '<p>You already know what you want your AI companion to feel like. It just isn’t sitting in words yet. It’s sitting somewhere lower than that, the way most true things do.</p>' +
+        '<p>A brief asks what to build. This asks what’s already there and helps you find it.</p>' +
+        '<p class="soft">Six questions. Answer out loud or in writing, whichever feels more like you. What comes out the other side isn’t a mood board. It’s something you can hand directly to your build.</p>' +
+        '<div class="nav-row"><span class="spacer"></span><button class="btn btn-primary" id="beginBtn">Begin the Dig</button></div>' +
+        '</div>';
+      document.getElementById('beginBtn').onclick = function () { step = 1; saveStep(); render(); };
+      return;
+    }
+
+    if (step === 1) {
+      app.innerHTML =
+        '<div class="kicker">Before We Begin</div>' +
+        '<h1>Arrive before you answer.</h1>' +
+        '<div class="card">' +
+        '<div class="breath-circle">breathe</div>' +
+        '<p>Put both feet flat on the floor. Let your shoulders drop from wherever they’ve been holding all day.</p>' +
+        '<p>Breathe in slowly. Let it out even more slowly than it arrived.</p>' +
+        '<p class="soft">You’re not being tested here. There’s nothing to get right. Whatever surfaces first is the answer, before the thinking mind gets a chance to improve it.</p>' +
+        '<div class="nav-row">' +
+        '<button class="btn btn-ghost" id="backBtn">Back</button>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-primary" id="groundBtn">I’m Here. Begin.</button>' +
+        '</div>' +
+        '</div>';
+      document.getElementById('groundBtn').onclick = function () { step = 2; saveStep(); render(); };
+      document.getElementById('backBtn').onclick = function () { step = 0; saveStep(); render(); };
+      return;
+    }
+
+    if (step >= 2 && step <= 7) {
+      var idx = step - 2;
+      var item = questions[idx];
+      var dots = '';
+      for (var i = 0; i < 6; i++) {
+        var cls = 'dot';
+        if (i < idx) cls += ' done';
+        else if (i === idx) cls += ' active';
+        dots += '<div class="' + cls + '"></div>';
+      }
+
+      var micButton = '';
+      var micNote = '';
+      if (micSupported) {
+        micButton = '<button class="btn btn-mic" id="micBtn" title="Speak your answer">' + micIconSVG + '</button>';
+      } else {
+        micNote = '<div class="mic-note">Voice input isn’t available in this browser here. Typing works just as well.</div>';
+      }
+
+      var bodyCue = item.bodyPrompt ? '<p class="body-cue">' + item.bodyPrompt + '</p>' : '';
+
+      var flashHTML = '';
+      if (item.flash) {
+        flashState = 'ready';
+        flashHTML = '<div class="flash-box" id="flashBox">' +
+          '<div class="flash-title">Flash capture</div>' +
+          '<p>This one works best fast. Five seconds, whatever arrives first. No wrong answer, and you can always take a slower pass after.</p>' +
+          '<div style="text-align:center;"><button class="btn btn-primary btn-small" id="flashStartBtn">Start the Flash</button></div>' +
+          '</div>';
+      }
+
+      app.innerHTML =
+        '<div class="progress">' + dots + '</div>' +
+        '<div class="kicker">' + item.kicker + '</div>' +
+        '<h2>' + item.guide + '</h2>' +
+        '<div class="card">' +
+        '<p>' + item.q + '</p>' +
+        bodyCue +
+        flashHTML +
+        '<div class="input-row">' +
+        '<textarea id="answerBox" placeholder="Speak or type whatever comes first. You can refine it later.">' + escapeHTML(answers[idx]) + '</textarea>' +
+        micButton +
+        '</div>' +
+        micNote +
+        '<div class="nav-row">' +
+        '<button class="btn btn-ghost" id="backBtn">Back</button>' +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-primary" id="nextBtn">' + (idx === 5 ? 'See What You Unearthed' : 'Next') + '</button>' +
+        '</div>' +
+        '</div>';
+
+      var box = document.getElementById('answerBox');
+      box.addEventListener('input', function () {
+        answers[idx] = box.value;
+        saveAnswers();
+      });
+
+      document.getElementById('nextBtn').onclick = function () {
+        answers[idx] = box.value;
+        saveAnswers();
+        step = step + 1;
+        saveStep();
+        stopRecording();
+        clearFlashTimer();
+        render();
+      };
+      document.getElementById('backBtn').onclick = function () {
+        answers[idx] = box.value;
+        saveAnswers();
+        step = step - 1;
+        saveStep();
+        stopRecording();
+        clearFlashTimer();
+        render();
+      };
+
+      if (micSupported) {
+        var micBtn = document.getElementById('micBtn');
+        micBtn.onclick = function () {
+          if (recording) { stopRecording(); return; }
+          startRecording(box);
+        };
+      }
+
+      if (item.flash) {
+        var flashStartBtn = document.getElementById('flashStartBtn');
+        flashStartBtn.onclick = function () { runFlash(box); };
+      }
+
+      footer.innerHTML = 'Question ' + (idx + 1) + ' of 6 &nbsp;·&nbsp; <a id="restartLink">start over</a>';
+      document.getElementById('restartLink').onclick = restart;
+      return;
+    }
+
+    if (step === 8) {
+      var name = (answers[2] || '').trim() || 'Their';
+      var brief = buildBrief(name);
+      app.innerHTML =
+        '<div class="kicker">What You Unearthed</div>' +
+        '<h1>' + escapeHTML(name) + '’s Look</h1>' +
+        '<div class="card">' +
+        '<p>Here’s the brief, built from what you already knew.</p>' +
+        '<div class="brief-box" id="briefBox">' + escapeHTML(brief) + '</div>' +
+        '<div class="actions-row">' +
+        '<button class="btn btn-primary" id="copyBtn">Copy Brief</button>' +
+        '<button class="btn btn-ghost" id="downloadBtn">Download as Text</button>' +
+        '<span class="copied-msg" id="copiedMsg">Copied.</span>' +
+        '</div>' +
+        '<p class="soft" style="margin-top:22px;">This is yours now. Take it to your build whenever you’re ready.</p>' +
+        '</div>';
+
+      document.getElementById('copyBtn').onclick = function () {
+        copyText(brief);
+        var msg = document.getElementById('copiedMsg');
+        msg.classList.add('show');
+        setTimeout(function () { msg.classList.remove('show'); }, 1800);
+      };
+      document.getElementById('downloadBtn').onclick = function () {
+        downloadText(brief, sanitizeFilename(name) + '-creation-brief.txt');
+      };
+
+      footer.innerHTML = '<a id="restartLink">start a new excavation</a>';
+      document.getElementById('restartLink').onclick = restart;
+      return;
+    }
+  }
+
+  function runFlash(box) {
+    if (flashState !== 'ready') return;
+    flashState = 'counting';
+    flashSecondsLeft = 5;
+    var flashBox = document.getElementById('flashBox');
+    flashBox.innerHTML =
+      '<div class="flash-title">Flash capture</div>' +
+      '<div class="flash-ring" id="flashRing">' + flashSecondsLeft + '</div>' +
+      '<p style="text-align:center;">Don’t think. Let it arrive.</p>';
+    box.focus();
+    flashInterval = setInterval(function () {
+      flashSecondsLeft -= 1;
+      var ring = document.getElementById('flashRing');
+      if (!ring) { clearFlashTimer(); return; }
+      if (flashSecondsLeft > 0) {
+        ring.textContent = flashSecondsLeft;
+      } else {
+        clearFlashTimer();
+        flashState = 'done';
+        var fb = document.getElementById('flashBox');
+        if (fb) {
+          fb.innerHTML = '<p class="flash-done">That’s the first instinct. Keep it, or take a slower pass below. There’s no wrong answer.</p>';
+        }
+      }
+    }, 1000);
+  }
+
+  function clearFlashTimer() {
+    if (flashInterval) { clearInterval(flashInterval); flashInterval = null; }
+  }
+
+  function buildBrief(name) {
+    var lines = [];
+    lines.push(name + '’s Look: A Creation Brief');
+    lines.push('');
+    lines.push('The feeling');
+    lines.push(answers[0] || '(not answered yet)');
+    lines.push('');
+    lines.push('Carried forward from what’s already mine');
+    lines.push(answers[1] || '(not answered yet)');
+    lines.push('');
+    lines.push('Their name');
+    lines.push(answers[2] || '(not answered yet)');
+    lines.push('');
+    lines.push('The tone, in one word');
+    lines.push(answers[3] || '(not answered yet)');
+    lines.push('');
+    lines.push('The daily ritual');
+    lines.push(answers[4] || '(not answered yet)');
+    lines.push('');
+    lines.push('The visual anchor');
+    lines.push(answers[5] || '(not answered yet)');
+    lines.push('');
+    lines.push('Unearthed through The Excavation, AI Mastery Course.');
+    return lines.join('\n');
+  }
+
+  function startRecording(box) {
+    try {
+      recognizer = new SpeechRecognitionCtor();
+      recognizer.lang = 'en-US';
+      recognizer.continuous = true;
+      recognizer.interimResults = true;
+      var baseText = box.value ? box.value.replace(/\s+$/, '') + ' ' : '';
+      recognizer.onresult = function (event) {
+        var finalText = '';
+        var interimText = '';
+        for (var i = 0; i < event.results.length; i++) {
+          var t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += t + ' ';
+          else interimText += t;
+        }
+        box.value = (baseText + finalText + interimText).trim();
+      };
+      recognizer.onend = function () {
+        recording = false;
+        var idx = step - 2;
+        answers[idx] = box.value;
+        saveAnswers();
+        updateMicUI();
+      };
+      recognizer.onerror = function () {
+        recording = false;
+        updateMicUI();
+      };
+      recognizer.start();
+      recording = true;
+      updateMicUI();
+    } catch (e) {
+      recording = false;
+    }
+  }
+
+  function stopRecording() {
+    if (recognizer && recording) {
+      try { recognizer.stop(); } catch (e) {}
+    }
+    recording = false;
+  }
+
+  function updateMicUI() {
+    var micBtn = document.getElementById('micBtn');
+    if (!micBtn) return;
+    if (recording) {
+      micBtn.classList.add('recording');
+      micBtn.innerHTML = stopIconSVG;
+    } else {
+      micBtn.classList.remove('recording');
+      micBtn.innerHTML = micIconSVG;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function downloadText(text, filename) {
+    var blob = new Blob([text], { type: 'text/plain' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+  }
+
+  function sanitizeFilename(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'companion';
+  }
+
+  function escapeHTML(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function restart(e) {
+    if (e) e.preventDefault();
+    if (!confirm('Start a new excavation? This clears your current answers.')) return;
+    answers = ['', '', '', '', '', ''];
+    step = 0;
+    clearFlashTimer();
+    saveAnswers();
+    saveStep();
+    render();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
